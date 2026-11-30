@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free EU Green Claims Checker for Online Stores</title>
+<meta name="description" content="Paste your product description or About page and see which environmental claims may break the EU Empowering Consumers Directive (EmpCo) from 27 September 2026. English, German, Dutch. Free, runs in your browser.">
+<style>
+:root{--ink:#17231c;--muted:#56645b;--brand:#1f7a4d;--bg:#f6f8f6;--card:#fff;--line:#dfe6e1;--high:#b42318;--med:#b54708;--low:#475467}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+.wrap{max-width:860px;margin:0 auto;padding:32px 16px}
+h1{font-size:clamp(26px,4.5vw,38px);line-height:1.2;margin:0 0 10px}p.lead{color:var(--muted);font-size:18px;margin:0 0 22px}
+label{font-weight:700;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:200px;font:inherit;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+textarea:focus,button:focus{outline:3px solid #9fd3b6;outline-offset:2px}
+button{margin-top:12px;background:var(--brand);color:#fff;border:0;border-radius:8px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:20px}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}.pill{padding:4px 12px;border-radius:99px;font-weight:700;font-size:14px;color:#fff}
+.h{background:var(--high)}.m{background:var(--med)}.l{background:var(--low)}
+ul.hits{list-style:none;padding:0;margin:0}ul.hits li{border-top:1px solid var(--line);padding:10px 0}
+.term{font-weight:700}.why{color:var(--muted);font-size:14px}mark{background:#fde8c8;padding:0 2px}
+.cta{background:#e9f5ee;border-color:#b9e0c9}.small{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main class="wrap">
+<h1>Free EU green claims checker</h1>
+<p class="lead">Since 27 September 2026, EU law (the Empowering Consumers Directive, "EmpCo") bans vague environmental claims like "eco-friendly", "nachhaltig" or "klimaatneutraal" unless they are specific and provable. Paste your product text below to see what to review. Works for English, German and Dutch.</p>
+<label for="txt">Product description, About page or ad copy</label>
+<textarea id="txt" placeholder="e.g. Our eco-friendly bottle is 100% recyclable and climate neutral."></textarea>
+<button id="go" type="button">Check my text</button>
+<p class="small">Your text never leaves your browser. This is a copy check, not legal advice.</p>
+<div id="out" aria-live="polite"></div>
+<div class="card cta">
+  <strong>Want your whole store checked?</strong> We scan every product page and your About/Sustainability pages, then give you a table of risky phrases with ready-to-use rewrites in English, German or Dutch. From $25.
+  <p style="margin:10px 0 0"><a href="https://www.fiverr.com/s/0DK9l0r">Order the full store check on Fiverr</a></p>
+</div>
+</main>
+<script>
+const L='\\p{L}', W=`[${L}]*`, rx=a=>new RegExp(`(?<![${L}])(?:${a.join('|')})(?![${L}])`,'giu');
+const RULES=[
+['high','Generic "eco-friendly" claim','Banned unless you show recognised excellent environmental performance. Say what is actually better (material, energy, packaging).',rx(['eco[- ]?friendly','environment(?:al)?ly[- ]friendly','(?:planet|earth|nature)[- ]friendly','umweltfreundlich'+W,'umweltschonend'+W,'naturfreundlich'+W,'milieuvriendelijk'+W,'natuurvriendelijk'+W,'milieubewust'+W,'(?:schont|schützt) die umwelt','(?:gut|besser) für (?:die umwelt|den planeten|das klima)','(?:goed|beter) voor (?:het milieu|de planeet|het klimaat)','(?:good|better|kind) (?:for|to) the (?:planet|environment|earth)'])],
+['high','Generic "eco / green" claim','Too general. Replace with a specific, provable fact.',rx(['eco','öko','ecological','ökologisch'+W,'ecologisch'+W,'green(?:er)? (?:choice|product|alternative|future)'])],
+['high','"Sustainable" claim','Generic sustainability claims need specific proof. Note: Dutch "duurzaam" can also mean "durable", which is fine.',rx(['sustainabl[ey]','sustainability','nachhaltig'+W,'duurza'+W])],
+['high','Climate claim','"Climate friendly" style wording is a generic claim. State the measured reduction instead.',rx(['climate[- ]friendly','carbon[- ]friendly','klimafreundlich'+W,'klimaschonend'+W,'klimaatvriendelijk'+W])],
+['high','Climate neutral / offset claim','Product claims of being climate or CO2 neutral based on offsetting are banned under EmpCo.',rx(['climate[- ]neutral','carbon[- ]neutral','co2[- ]?neutra'+W,'net[- ]zero','klimaneutral'+W,'klimaatneutra'+W,'klimapositiv'+W,'climate[- ]positive','carbon[- ]negative'])],
+['med','Specific claim: keep proof','Allowed if true and specific. Keep evidence and say how much / under which standard.',rx(['recyclable','recycelbar'+W,'recyclebaar','biodegradable','biologisch abbaubar'+W,'biologisch afbreekbaar','compostable','kompostierbar'+W,'composteerbaar','plastic[- ]?free','plastikfrei'+W,'plasticvrij'+W,'zero[- ]waste','recycled','recycelt'+W,'gerecycle'+W])],
+['low','Label or certificate','Fine only if it is a real certification scheme. Self-made labels are banned.',rx(['fsc','gots','oeko[- ]?tex','blauer engel','eu ecolabel','cradle to cradle','b corp','fairtrade','bluesign'])]];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.getElementById('go').onclick=()=>{
+ const t=document.getElementById('txt').value, hits=[];
+ for(const [lv,label,why,re] of RULES){re.lastIndex=0;let m;while((m=re.exec(t))){const st=m.index,en=st+m[0].length;if(hits.some(h=>st<h.en&&en>h.st))continue;const a=Math.max(0,m.index-50),b=Math.min(t.length,m.index+m[0].length+50);hits.push({st,en,lv,label,why,term:m[0],snip:esc(t.slice(a,m.index))+'<mark>'+esc(m[0])+'</mark>'+esc(t.slice(m.index+m[0].length,b))});}}
+ const n=l=>hits.filter(h=>h.lv===l).length, out=document.getElementById('out');
+ if(!t.trim()){out.innerHTML='<div class="card">Paste some text first.</div>';return;}
+ if(!hits.length){out.innerHTML='<div class="card">No common risky wording found in this text. Check your other pages too.</div>';return;}
+ out.innerHTML=`<div class="card"><div class="sum"><span class="pill h">${n('high')} high risk</span><span class="pill m">${n('med')} need proof</span><span class="pill l">${n('low')} labels</span></div><ul class="hits">${hits.map(h=>`<li><span class="term">${esc(h.term)}</span> · ${h.label}<div>…${h.snip}…</div><div class="why">${h.why}</div></li>`).join('')}</ul></div>`;
+};
+</script>
+</body>
+</html>
